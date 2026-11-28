@@ -15,7 +15,17 @@ name: pr-policy
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+    types:
+      [
+        opened,
+        synchronize,
+        reopened,
+        edited,
+        labeled,
+        unlabeled,
+        auto_merge_enabled,
+        auto_merge_disabled,
+      ]
 
 permissions:
   checks: write # post the pr-policy check-run
@@ -145,6 +155,11 @@ The default, `false`, never touches a title.
 - `edited` re-evaluates when the title changes.
 - `labeled` / `unlabeled` let a human's sign-off label (`CI change approved`,
   `UAT passed`, `no UAT needed`) clear its finding.
+- `auto_merge_enabled` / `auto_merge_disabled` let pr-policy's `auto-merge`
+  check record which head auto-merge was armed on, in a marker PR comment
+  (rmartz/pr-policy#139). The check trusts that marker only if its poster also
+  posted the `pr-policy` commit status, so it needs `statuses: write` and
+  `pull-requests: write` as well.
 
 ### Why `pull_request_target`
 
