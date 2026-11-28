@@ -12,7 +12,17 @@ content; the list lives in
 name: pr-policy
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+    types:
+      [
+        opened,
+        synchronize,
+        reopened,
+        edited,
+        labeled,
+        unlabeled,
+        auto_merge_enabled,
+        auto_merge_disabled,
+      ]
 permissions:
   checks: write
   pull-requests: write

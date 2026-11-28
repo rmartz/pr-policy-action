@@ -4,10 +4,23 @@ name: pr-policy
 # use (docs/consuming.md) except `uses: ./`. On pull_request_target the checkout is
 # the BASE ref, so the action code that runs is main's — never the PR's — and the
 # CLI only reads the PR through the API. That is what makes the write token safe.
+#
+# auto_merge_enabled / auto_merge_disabled let pr-policy's `auto-merge` check
+# record which head auto-merge was armed on (rmartz/pr-policy#139).
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+    types:
+      [
+        opened,
+        synchronize,
+        reopened,
+        edited,
+        labeled,
+        unlabeled,
+        auto_merge_enabled,
+        auto_merge_disabled,
+      ]
 
 permissions:
   checks: write # post the pr-policy check-run
