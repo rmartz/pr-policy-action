@@ -215,6 +215,7 @@ unexpected input and ignores it. A leftover `status` or `workflow_run` run is
 skipped with a warning that names the trigger to remove, so it doesn't go red
 on every status posted to the repo.
 
-pr-policy 3 also stopped reading two labels: `tested` no longer counts as
-`UAT passed`, and `escalation needed` has no effect. Apply `UAT passed` on the
-current head, or `no UAT needed`, instead.
+pr-policy 3 stopped counting `tested` as `UAT passed`. Apply `UAT passed` on the
+current head, or `no UAT needed`, instead. `escalation needed` was briefly
+ignored too, but is honored again as a hold from v2.0.3: like `do not merge`,
+`dnm` and `blocked`, it keeps `pr-policy` pending while the PR carries it.
