@@ -27,7 +27,7 @@
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
-    "@rmartz/pr-policy": "3.7.0"
+    "@rmartz/pr-policy": "3.8.0"
   },
   "devDependencies": {
     "prettier": "^3.10.3"
