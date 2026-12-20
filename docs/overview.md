@@ -26,7 +26,8 @@ which v1 callers used for the retired PR automation, is skipped with a warning
    check suite ([consuming.md](consuming.md#the-pr-policy-verdict-a-check-run-and-a-commit-status));
 4. writes the labels its checks own outright (`CI approval needed`,
    `UAT needed`), and removes a `UAT passed` or `no UAT needed` that has
-   [gone stale](consuming.md#when-a-sign-off-goes-stale-stale-uat). It never
+   [gone stale](consuming.md#when-a-sign-off-goes-stale-stale-uat), when it
+   can tell from GitHub's recorded times. It never
    applies either sign-off. The removal needs no permission beyond
    `pull-requests: write`;
 5. posts one commit status per check, `pr-policy / <check>`: `failure` on a

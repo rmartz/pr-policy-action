@@ -78,7 +78,8 @@ inputs:
       How strictly a push makes a UAT sign-off (UAT passed, no UAT needed)
       stale. "disabled": never. "standard" (the default): on any push that does
       more than update the branch. "strict": on any push, branch updates
-      included. A stale sign-off is removed and must be applied again. Any
+      included. A stale sign-off stops counting until it is applied again,
+      and is removed when pr-policy can tell it predates the head. Any
       other value fails the run, even with skip-uat, and then every PR, the
       fix included, gets no verdict: check it in review. Set this in the caller
       workflow on the default branch, like skip-uat. A valid value does nothing

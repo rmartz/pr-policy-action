@@ -29,7 +29,7 @@ on:
 
 permissions:
   checks: write # post the pr-policy check-run
-  pull-requests: write # write the labels pr-policy owns (CI approval needed)
+  pull-requests: write # write the labels pr-policy owns (CI approval needed, UAT needed) and remove a stale UAT sign-off
   contents: read # read changed files at the merge base and head
   statuses: write # post the pr-policy commit status (the gate fix) and one per policy check
 
@@ -120,14 +120,20 @@ label. The default, `false`, keeps the gate.
 ### When a sign-off goes stale: `stale-uat`
 
 A UAT sign-off (`UAT passed`, `no UAT needed`) vouches for the head it was
-applied on. `stale-uat` sets which later pushes make it stale, so the gate holds
-again and the label is removed until someone applies it again:
+applied on. `stale-uat` sets which later pushes make it stale. A stale sign-off
+stops counting, so the gate holds until someone applies it again. When pr-policy
+can tell from GitHub's recorded times that it predates the head, it also removes
+the label; otherwise the `uat` status asks for it to be removed and applied
+again:
 
 | `stale-uat`            | A push that only updates the branch | Any other push |
 | ---------------------- | ----------------------------------- | -------------- |
 | `disabled`             | counts                              | counts         |
 | `standard` _(default)_ | counts                              | stale          |
 | `strict`               | stale                               | stale          |
+
+Under `standard`, a branch update counts only when pr-policy can confirm it was
+one; when GitHub can't be read, the gate holds and the label stays.
 
 ```yaml
 - uses: rmartz/pr-policy-action@<sha> # vX.Y.Z

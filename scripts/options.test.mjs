@@ -33,8 +33,10 @@ describe('stale-uat', () => {
     assert.match(runner, /selectChecks\(policyOptions\(env\)\)/);
   });
 
+  // Which UAT check each mode runs is the library's to test. This pins only that
+  // the mode reaches it unchanged and is accepted.
   for (const mode of ['disabled', 'standard', 'strict']) {
-    it(`passes ${mode} through as staleUat and keeps the UAT gate`, () => {
+    it(`passes ${mode} through as staleUat, which the library accepts`, () => {
       const env = { INPUT_STALE_UAT: mode };
       assert.equal(policyOptions(env).staleUat, mode);
       assert.ok(uatOf(checksFor(env)));

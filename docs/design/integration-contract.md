@@ -53,7 +53,8 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   out entirely, so it gets no status rather than a green one.
 - **Environment:** `GH_TOKEN` for every `gh` call the library makes.
 - **Exit status:** non-zero only when the evaluation itself could not run (for
-  example, a workflow file it could not read). A policy failure is reported through
+  example, a workflow file it could not read, or a `stale-uat` value that isn't
+  a mode, which fails before anything is read). A policy failure is reported through
   the check-run, not the exit code, so a red policy result never also shows as a
   broken job. When the job does fail, no check-run is posted, so the required
   `pr-policy` status stays missing and the PR stays blocked: it fails closed.
