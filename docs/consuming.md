@@ -1,7 +1,7 @@
 ---
 type: Guidance
 title: Using pr-policy-action in a consuming repo
-description: The caller workflow a consuming repo adds, the event types and permissions it needs, why it runs on pull_request_target, making pr-policy a required check, keeping the pin current with Dependabot, and what a caller removes when upgrading to v2.
+description: The caller workflow a consuming repo adds, the event types and permissions it needs, why it runs on pull_request_target, its options (skip-uat, stale-uat, retitle-dependabot-ci), making pr-policy a required check, keeping the pin current with Dependabot, and what a caller removes when upgrading to v2.
 tags: [pr-policy, action, consuming, setup]
 ---
 
@@ -115,6 +115,34 @@ label. The default, `false`, keeps the gate.
   `rmartz/pr-policy-action` step with `skip-uat: true`. Pass it as a plain
   `true`, not through an expression or a variable, so both the gate and the
   agents read the same setting.
+
+### When a sign-off goes stale: `stale-uat`
+
+A UAT sign-off (`UAT passed`, `no UAT needed`) vouches for the head it was
+applied on. `stale-uat` sets which later pushes make it stale, so the gate holds
+again and the label is removed until someone applies it again:
+
+| `stale-uat`            | A push that only updates the branch | Any other push |
+| ---------------------- | ----------------------------------- | -------------- |
+| `disabled`             | counts                              | counts         |
+| `standard` _(default)_ | counts                              | stale          |
+| `strict`               | stale                               | stale          |
+
+```yaml
+- uses: rmartz/pr-policy-action@<sha> # vX.Y.Z
+  with:
+    pr: ${{ github.event.pull_request.number }}
+    stale-uat: strict
+```
+
+Every mode still needs a trusted sign-off. `strict` costs one on every open PR
+each time another merges, since each must catch up with its base. Any other
+value, an empty one included, fails the run, so the `pr-policy` verdict is never
+posted and the PR stays blocked until the caller is fixed. It does nothing with
+`skip-uat: true`. Like `skip-uat`, set it as a literal in the caller workflow on
+the default branch, never somewhere a PR could change it. What counts as a
+branch update, and why, is in
+[pr-policy's UAT docs](https://github.com/rmartz/pr-policy/blob/main/docs/checks/uat.md#how-strictly-a-sign-off-goes-stale).
 
 ### Dependabot linter bumps: `retitle-dependabot-ci`
 

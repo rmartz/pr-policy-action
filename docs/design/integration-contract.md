@@ -15,7 +15,7 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
 - **Library API, not the CLI.** The runner,
   [`scripts/evaluate.mjs`](../../scripts/evaluate.mjs), runs from the action's
   directory, so its `@rmartz/pr-policy` import resolves to that install. It does
-  what `pr-policy evaluate --pr <n> --repo <owner/repo> [--skip-uat]` does,
+  what `pr-policy evaluate --pr <n> --repo <owner/repo> [--skip-uat] [--stale-uat <mode>]` does,
   in the same order: `selectChecks`, `gatherFacts`, `evaluatePolicy`,
   `applyLabelEdits`, `postVerdict`. `postVerdict` posts the `pr-policy`
   check-run and then a `pr-policy` commit status with the same state, so the
@@ -28,8 +28,11 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   triggers for the retired PR automation, exits 0 with a warning naming the
   trigger to remove. Any other event evaluates the `pr` input.
 - **What this relies on.** Those five functions,
-  `selectChecks({ skipUat })` (the `skip-uat` input, `true` only on the
-  literal `'true'`; it returns the checks to run, each with a `name`),
+  `selectChecks({ skipUat, staleUat })` (built by
+  [`scripts/options.mjs`](../../scripts/options.mjs): `skipUat` is `true` only
+  on the literal `'true'`, and `staleUat` is the `stale-uat` input as given,
+  which the library rejects by throwing unless it is a known mode; it returns
+  the checks to run, each with a `name`),
   and the `Finding` shape (`check`, `message`, `effect` of `block` / `hold` /
   `info`, `headline`). A CLI release that changes any of them breaks the runner.
 - **The Dependabot retitle.** With `retitle-dependabot-ci`, the runner

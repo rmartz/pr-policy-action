@@ -46,6 +46,7 @@ linter/formatter bump, and only with `retitle-dependabot-ci`
 | `statuses`              | `'true'`              | Post one commit status per check. `'false'` turns it off.                        |
 | `status-context`        | `'pr-policy'`         | Status name prefix: `<prefix> / <check>`.                                        |
 | `skip-uat`              | `'false'`             | `'true'` drops the UAT gate, for a repo that skips UAT by choice.                |
+| `stale-uat`             | `'standard'`          | When a push makes a UAT sign-off stale: `disabled`, `standard`, or `strict`.     |
 | `retitle-dependabot-ci` | `'false'`             | `'true'` retitles a Dependabot linter/formatter bump to `ci` before evaluating.  |
 
 There is no `version` input. The CLI version is the one pinned in this Action's
