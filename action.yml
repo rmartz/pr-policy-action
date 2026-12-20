@@ -11,8 +11,10 @@ branding:
 # pull-requests:write + contents:read + statuses:write. The CLI reads the PR's
 # title, labels, and changed files — including both sides of every changed
 # workflow file — through the API, then posts the `pr-policy` verdict (a check-run
-# and a matching commit status), writes the labels it owns (`CI approval needed`),
-# and posts one informational commit status per check (`pr-policy / <check>`).
+# and a matching commit status), writes the labels it owns (`CI approval needed`,
+# `UAT needed`), removes a stale `UAT passed` / `no UAT needed` (never applying
+# either; see the stale-uat input), and posts one informational commit status
+# per check (`pr-policy / <check>`).
 # The `pr-policy` status is what keeps the gate working when GitHub supersedes the
 # check suite the check-run landed in (rmartz/pr-policy#24). It never checks out or executes
 # PR code, which is what makes the elevated pull_request_target token safe here.
