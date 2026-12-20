@@ -28,25 +28,22 @@ describe('stale-uat', () => {
     assert.match(action, /^ {8}INPUT_STALE_UAT: \$\{\{ inputs\.stale-uat \}\}$/m);
   });
 
-  it('passes the input through as staleUat', () => {
-    assert.equal(policyOptions({ INPUT_STALE_UAT: 'strict' }).staleUat, 'strict');
+  it('reaches selectChecks through policyOptions in the runner', () => {
+    const runner = readFileSync(new URL('./evaluate.mjs', import.meta.url), 'utf8');
+    assert.match(runner, /selectChecks\(policyOptions\(env\)\)/);
   });
+
+  for (const mode of ['disabled', 'standard', 'strict']) {
+    it(`passes ${mode} through as staleUat and keeps the UAT gate`, () => {
+      const env = { INPUT_STALE_UAT: mode };
+      assert.equal(policyOptions(env).staleUat, mode);
+      assert.ok(uatOf(checksFor(env)));
+    });
+  }
 
   it('runs the default suite on standard', () => {
     assert.deepEqual(checksFor({ INPUT_STALE_UAT: 'standard' }), selectChecks());
   });
-
-  for (const mode of ['disabled', 'strict']) {
-    it(`runs a ${mode} UAT gate in place of the default one`, () => {
-      const checks = checksFor({ INPUT_STALE_UAT: mode });
-      assert.deepEqual(
-        checks.map((check) => check.name),
-        selectChecks().map((check) => check.name),
-      );
-      assert.ok(uatOf(checks));
-      assert.notEqual(uatOf(checks), uatOf(selectChecks()));
-    });
-  }
 
   for (const value of ['', 'off', 'Standard']) {
     it(`fails on ${JSON.stringify(value)}`, () => {

@@ -77,8 +77,10 @@ inputs:
       stale. "disabled": never. "standard" (the default): on any push that does
       more than update the branch. "strict": on any push, branch updates
       included. A stale sign-off is removed and must be applied again. Any
-      other value fails the run. Set this in the caller workflow on the default
-      branch, like skip-uat. It does nothing when skip-uat is set.
+      other value fails the run, even with skip-uat, and then every PR, the
+      fix included, gets no verdict: check it in review. Set this in the caller
+      workflow on the default branch, like skip-uat. A valid value does nothing
+      when skip-uat is set.
     required: false
     default: 'standard'
   retitle-dependabot-ci:

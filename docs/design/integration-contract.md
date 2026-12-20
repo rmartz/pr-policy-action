@@ -14,10 +14,11 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   the consumer's workspace.
 - **Library API, not the CLI.** The runner,
   [`scripts/evaluate.mjs`](../../scripts/evaluate.mjs), runs from the action's
-  directory, so its `@rmartz/pr-policy` import resolves to that install. It does
-  what `pr-policy evaluate --pr <n> --repo <owner/repo> [--skip-uat] [--stale-uat <mode>]` does,
-  in the same order: `selectChecks`, `gatherFacts`, `evaluatePolicy`,
-  `applyLabelEdits`, `postVerdict`. `postVerdict` posts the `pr-policy`
+  directory, so its `@rmartz/pr-policy` import resolves to that install. It
+  does what the CLI's `evaluate` command does, in the same order:
+  `selectChecks`, `gatherFacts`, `evaluatePolicy`, `applyLabelEdits`,
+  `postVerdict`, with its `--skip-uat` and `--stale-uat <mode>` flags as the
+  inputs of the same names. `postVerdict` posts the `pr-policy`
   check-run and then a `pr-policy` commit status with the same state, so the
   verdict survives GitHub superseding the check-run's suite
   (rmartz/pr-policy#24). It is posted whatever `statuses` says, and a failed

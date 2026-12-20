@@ -89,8 +89,9 @@ check is red or waiting straight from the PR's status list.
 
 ### Repos without UAT: `skip-uat`
 
-The UAT gate holds a PR until it's user-tested (`UAT passed` on the current
-head) or marked as not needing it (`no UAT needed`). A
+The UAT gate holds a PR until it's user-tested (`UAT passed`) or marked as not
+needing it (`no UAT needed`), with a sign-off that
+[hasn't gone stale](#when-a-sign-off-goes-stale-stale-uat). A
 repo that chooses to skip UAT can turn the gate off in its caller. What the repo
 ships is still user-facing to its consumers, so this is a decision to skip UAT,
 not a claim that there is nothing to user-test:
@@ -136,12 +137,22 @@ again and the label is removed until someone applies it again:
 ```
 
 Every mode still needs a trusted sign-off. `strict` costs one on every open PR
-each time another merges, since each must catch up with its base. Any other
-value, an empty one included, fails the run, so the `pr-policy` verdict is never
-posted and the PR stays blocked until the caller is fixed. It does nothing with
-`skip-uat: true`. Like `skip-uat`, set it as a literal in the caller workflow on
-the default branch, never somewhere a PR could change it. What counts as a
-branch update, and why, is in
+each time another merges, since each must catch up with its base. A valid value
+does nothing with `skip-uat: true`. Like `skip-uat`, set it as a literal in the
+caller workflow on the default branch, never somewhere a PR could change it.
+
+**Check the value in review.** Any other value, an empty one or a different
+case included, fails the run before anything is evaluated, even with `skip-uat:
+true`. Nothing catches it on the PR that adds it, which is judged by the old
+caller. Once it merges, every run fails:
+
+- A new head gets no `pr-policy` verdict, so it can't merge. That includes the
+  PR that fixes the caller, so the fix needs a merge by someone who can bypass
+  the ruleset.
+- A head that already passed keeps its green verdict, and label changes on it
+  (a blocking label, a removed sign-off) are no longer evaluated.
+
+What counts as a branch update, and why, is in
 [pr-policy's UAT docs](https://github.com/rmartz/pr-policy/blob/main/docs/checks/uat.md#how-strictly-a-sign-off-goes-stale).
 
 ### Dependabot linter bumps: `retitle-dependabot-ci`

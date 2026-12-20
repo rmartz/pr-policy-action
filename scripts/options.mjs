@@ -4,9 +4,10 @@
 // gate it would wait on.
 //
 // - skip-uat: only the literal 'true' drops the UAT gate; anything else keeps it.
-// - stale-uat: passed through as given. action.yml defaults it to 'standard',
-//   and the library throws on an unknown or empty value, so a typo fails the
-//   run instead of quietly running a different gate.
+// - stale-uat: passed through as given. action.yml always sets it ('standard'
+//   by default), and the library throws on any string that isn't a mode, the
+//   empty one included, so a typo fails the run instead of quietly running a
+//   different gate. Only an unset variable falls back to the library default.
 export function policyOptions(env) {
   return {
     skipUat: env.INPUT_SKIP_UAT === 'true',
