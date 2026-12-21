@@ -91,10 +91,11 @@ async function evaluateOne(target, checks, gather) {
   const evaluation = await evaluatePolicy(facts, checks);
   await applyLabelEdits(target, evaluation);
   await postVerdict(target, headSha, evaluation);
-  console.log(`${repo}#${pr}: ${evaluation.outcome} — ${evaluation.title}`);
+  console.log(`${repo}#${pr}: ${evaluation.title}`);
 
-  // The library decides each state and description, so they always agree with the
-  // verdict. A skipped check isn't in `checks`, so it posts no status either.
+  // The library decides each state and description, so a hold is reported the
+  // same way as in the verdict. A skipped check isn't in `checks`, so it posts no
+  // status either.
   const results = checkStatuses(checks, evaluation.findings);
   for (const result of results) {
     console.log(`  ${result.check}: ${result.state} — ${result.description}`);

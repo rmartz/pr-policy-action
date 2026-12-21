@@ -78,11 +78,12 @@ Besides the `pr-policy` verdict, the Action posts one commit status per policy
 check, named `<status-context> / <check>` (`pr-policy / title`,
 `pr-policy / ci-change`, …). Each is `failure` when that check found something
 the author can fix, a merge hold while it waits on something else, such as a
-human sign-off, and `success` otherwise, with the deciding finding in its
-description. So a reader sees which check failed or is holding the merge straight
-from the PR's status list. What a hold looks like is set by the pr-policy version
-this Action pins; see
-[the check-run contract](https://github.com/rmartz/pr-policy/blob/main/docs/check-run-contract.md).
+human sign-off, and `success` otherwise, with a description of what decided it.
+So a reader sees which check failed or is holding the merge straight from the
+PR's status list. What a hold looks like is set by the pr-policy version this
+Action pins; see
+[the check-run contract](https://github.com/rmartz/pr-policy/blob/main/docs/check-run-contract.md),
+which describes the latest release.
 
 - **Don't require them.** They're informational. `pr-policy` is the one required
   gate, and the set of checks grows with each CLI release; a required per-check

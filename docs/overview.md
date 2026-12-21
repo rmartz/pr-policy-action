@@ -35,9 +35,8 @@ which v1 callers used for the retired PR automation, is skipped with a warning
    `pull-requests: write`;
 5. posts one commit status per check, `pr-policy / <check>`: `failure` on a
    blocking finding, a merge hold while that check waits, otherwise `success`.
-   pr-policy derives the state and the description, which carries the finding
-   that decided it. These statuses
-   are informational; `pr-policy` stays the one required gate.
+   pr-policy derives the state and the description, which says what decided
+   it. These statuses are informational; `pr-policy` stays the one required gate.
 
 It never checks out or executes the PR's code, and never applies
 `CI change approved`: that is the human sign-off the CI gate exists to require.

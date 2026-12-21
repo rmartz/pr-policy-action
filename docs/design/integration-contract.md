@@ -40,8 +40,8 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   the checks to run, each with a `name`),
   `gatherFacts(target, { skipAttribution })`,
   `checkStatuses(checks, findings)` (a `{ check, state, description }` per check),
-  and the `Finding` shape (`check`, `message`, `effect` of `block` / `hold` /
-  `info`, `headline`). A CLI release that changes any of them breaks the runner.
+  and the evaluation's `findings` (passed to `checkStatuses` unread) and `title`
+  (logged). A CLI release that changes any of them breaks the runner.
 - **The Dependabot retitle.** With `retitle-dependabot-ci`, the runner
   ([`scripts/retitle.mjs`](../../scripts/retitle.mjs)) retitles a qualifying
   Dependabot PR between `gatherFacts` and `evaluatePolicy` and evaluates the new
