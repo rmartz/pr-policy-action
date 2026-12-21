@@ -14,10 +14,11 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   the consumer's workspace.
 - **Library API, not the CLI.** The runner,
   [`scripts/evaluate.mjs`](../../scripts/evaluate.mjs), runs from the action's
-  directory, so its `@rmartz/pr-policy` import resolves to that install. It does
-  what `pr-policy evaluate --pr <n> --repo <owner/repo> [--skip-uat]` does,
-  in the same order: `selectChecks`, `gatherFacts`, `evaluatePolicy`,
-  `applyLabelEdits`, `postVerdict`. `postVerdict` posts the `pr-policy`
+  directory, so its `@rmartz/pr-policy` import resolves to that install. It
+  does what the CLI's `evaluate` command does, in the same order:
+  `selectChecks`, `gatherFacts`, `evaluatePolicy`, `applyLabelEdits`,
+  `postVerdict`, with its `--skip-uat` and `--stale-uat <mode>` flags as the
+  inputs of the same names. `postVerdict` posts the `pr-policy`
   check-run and then a `pr-policy` commit status with the same state, so the
   verdict survives GitHub superseding the check-run's suite
   (rmartz/pr-policy#24). It is posted whatever `statuses` says, and a failed
@@ -28,8 +29,11 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   triggers for the retired PR automation, exits 0 with a warning naming the
   trigger to remove. Any other event evaluates the `pr` input.
 - **What this relies on.** Those five functions,
-  `selectChecks({ skipUat })` (the `skip-uat` input, `true` only on the
-  literal `'true'`; it returns the checks to run, each with a `name`),
+  `selectChecks({ skipUat, staleUat })` (built by
+  [`scripts/options.mjs`](../../scripts/options.mjs): `skipUat` is `true` only
+  on the literal `'true'`, and `staleUat` is the `stale-uat` input as given,
+  which the library rejects by throwing unless it is a known mode; it returns
+  the checks to run, each with a `name`),
   and the `Finding` shape (`check`, `message`, `effect` of `block` / `hold` /
   `info`, `headline`). A CLI release that changes any of them breaks the runner.
 - **The Dependabot retitle.** With `retitle-dependabot-ci`, the runner
@@ -49,7 +53,8 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   out entirely, so it gets no status rather than a green one.
 - **Environment:** `GH_TOKEN` for every `gh` call the library makes.
 - **Exit status:** non-zero only when the evaluation itself could not run (for
-  example, a workflow file it could not read). A policy failure is reported through
+  example, a workflow file it could not read, or a `stale-uat` value that isn't
+  a mode, which fails before anything is read). A policy failure is reported through
   the check-run, not the exit code, so a red policy result never also shows as a
   broken job. When the job does fail, no check-run is posted, so the required
   `pr-policy` status stays missing and the PR stays blocked: it fails closed.

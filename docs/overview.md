@@ -16,7 +16,7 @@ which v1 callers used for the retired PR automation, is skipped with a warning
 1. reads the PR's title, labels, changed files, and both sides of every changed
    `.github/workflows/**` file through the API;
 2. runs every registered policy check, minus the UAT gate when `skip-uat` is
-   set (the list lives in
+   set, and with the UAT sign-off strictness `stale-uat` sets (the list lives in
    [rmartz/pr-policy's docs](https://github.com/rmartz/pr-policy/blob/main/docs/checks/index.md));
 3. posts the `pr-policy` verdict on the PR head, as a check-run and a commit
    status with the same state: `failure` on a finding the author can fix,
@@ -24,7 +24,12 @@ which v1 callers used for the retired PR automation, is skipped with a warning
    [the check-run contract](https://github.com/rmartz/pr-policy/blob/main/docs/check-run-contract.md)).
    The status keeps the gate working when GitHub supersedes the check-run's
    check suite ([consuming.md](consuming.md#the-pr-policy-verdict-a-check-run-and-a-commit-status));
-4. writes the labels its checks own outright (today, `CI approval needed`);
+4. writes the labels its checks own outright (`CI approval needed`,
+   `UAT needed`), and removes a `UAT passed` or `no UAT needed` that has
+   [gone stale](consuming.md#when-a-sign-off-goes-stale-stale-uat), when it
+   can tell from GitHub's recorded times. It never
+   applies either sign-off. The removal needs no permission beyond
+   `pull-requests: write`;
 5. posts one commit status per check, `pr-policy / <check>`: `failure` on a
    blocking finding, `pending` while that check waits on a human, otherwise
    `success`. The description is the finding that decided it. These statuses
@@ -32,7 +37,7 @@ which v1 callers used for the retired PR automation, is skipped with a warning
 
 It never checks out or executes the PR's code, and never applies
 `CI change approved`: that is the human sign-off the CI gate exists to require.
-The one thing it may change on the PR is the title of a Dependabot
+Besides those labels, the one thing it may change on the PR is the title of a Dependabot
 linter/formatter bump, and only with `retitle-dependabot-ci`
 ([consuming.md](consuming.md#dependabot-linter-bumps-retitle-dependabot-ci)).
 
@@ -46,6 +51,7 @@ linter/formatter bump, and only with `retitle-dependabot-ci`
 | `statuses`              | `'true'`              | Post one commit status per check. `'false'` turns it off.                        |
 | `status-context`        | `'pr-policy'`         | Status name prefix: `<prefix> / <check>`.                                        |
 | `skip-uat`              | `'false'`             | `'true'` drops the UAT gate, for a repo that skips UAT by choice.                |
+| `stale-uat`             | `'standard'`          | When a push makes a UAT sign-off stale: `disabled`, `standard`, or `strict`.     |
 | `retitle-dependabot-ci` | `'false'`             | `'true'` retitles a Dependabot linter/formatter bump to `ci` before evaluating.  |
 
 There is no `version` input. The CLI version is the one pinned in this Action's

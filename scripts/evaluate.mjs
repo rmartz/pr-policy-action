@@ -28,6 +28,7 @@ import {
   selectChecks,
 } from '@rmartz/pr-policy';
 
+import { policyOptions } from './options.mjs';
 import { ciRetitle, setTitle } from './retitle.mjs';
 import { resolveTrigger } from './trigger.mjs';
 
@@ -51,10 +52,8 @@ try {
     process.exit(0);
   }
 
-  // The caller workflow sets these, never the PR: a pull_request_target caller
-  // runs from the base branch, so a PR can't switch off a gate it would wait on.
-  // Only the literal 'true' turns an option on; anything else keeps the default.
-  const checks = selectChecks({ skipUat: env.INPUT_SKIP_UAT === 'true' });
+  // Throws on an unknown stale-uat, which exits 2 below: the run fails loudly.
+  const checks = selectChecks(policyOptions(env));
 
   await evaluateOne({ repo, pr: trigger.pr }, checks);
 } catch (error) {

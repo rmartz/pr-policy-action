@@ -1,7 +1,7 @@
 ---
 type: Guidance
 title: Using pr-policy-action in a consuming repo
-description: The caller workflow a consuming repo adds, the event types and permissions it needs, why it runs on pull_request_target, making pr-policy a required check, keeping the pin current with Dependabot, and what a caller removes when upgrading to v2.
+description: The caller workflow a consuming repo adds, the event types and permissions it needs, why it runs on pull_request_target, its options (skip-uat, stale-uat, retitle-dependabot-ci), making pr-policy a required check, keeping the pin current with Dependabot, and what a caller removes when upgrading to v2.
 tags: [pr-policy, action, consuming, setup]
 ---
 
@@ -29,7 +29,7 @@ on:
 
 permissions:
   checks: write # post the pr-policy check-run
-  pull-requests: write # write the labels pr-policy owns (CI approval needed)
+  pull-requests: write # write the labels pr-policy owns (CI approval needed, UAT needed) and remove a stale UAT sign-off
   contents: read # read changed files at the merge base and head
   statuses: write # post the pr-policy commit status (the gate fix) and one per policy check
 
@@ -89,8 +89,9 @@ check is red or waiting straight from the PR's status list.
 
 ### Repos without UAT: `skip-uat`
 
-The UAT gate holds a PR until it's user-tested (`UAT passed` on the current
-head) or marked as not needing it (`no UAT needed`). A
+The UAT gate holds a PR until it's user-tested (`UAT passed`) or marked as not
+needing it (`no UAT needed`), with a sign-off that
+[hasn't gone stale](#when-a-sign-off-goes-stale-stale-uat). A
 repo that chooses to skip UAT can turn the gate off in its caller. What the repo
 ships is still user-facing to its consumers, so this is a decision to skip UAT,
 not a claim that there is nothing to user-test:
@@ -115,6 +116,50 @@ label. The default, `false`, keeps the gate.
   `rmartz/pr-policy-action` step with `skip-uat: true`. Pass it as a plain
   `true`, not through an expression or a variable, so both the gate and the
   agents read the same setting.
+
+### When a sign-off goes stale: `stale-uat`
+
+A UAT sign-off (`UAT passed`, `no UAT needed`) vouches for the head it was
+applied on. `stale-uat` sets which later pushes make it stale. A stale sign-off
+stops counting, so the gate holds until someone applies it again. When pr-policy
+can tell from GitHub's recorded times that it predates the head, it also removes
+the label; otherwise the `uat` status asks for it to be removed and applied
+again:
+
+| `stale-uat`            | A push that only updates the branch | Any other push |
+| ---------------------- | ----------------------------------- | -------------- |
+| `disabled`             | counts                              | counts         |
+| `standard` _(default)_ | counts                              | stale          |
+| `strict`               | stale                               | stale          |
+
+Under `standard`, a branch update counts only when pr-policy can confirm it was
+one; when GitHub can't be read, the gate holds and the label stays.
+
+```yaml
+- uses: rmartz/pr-policy-action@<sha> # vX.Y.Z
+  with:
+    pr: ${{ github.event.pull_request.number }}
+    stale-uat: strict
+```
+
+Every mode still needs a trusted sign-off. `strict` costs one on every open PR
+each time another merges, since each must catch up with its base. A valid value
+does nothing with `skip-uat: true`. Like `skip-uat`, set it as a literal in the
+caller workflow on the default branch, never somewhere a PR could change it.
+
+**Check the value in review.** Any other value, an empty one or a different
+case included, fails the run before anything is evaluated, even with `skip-uat:
+true`. Nothing catches it on the PR that adds it, which is judged by the old
+caller. Once it merges, every run fails:
+
+- A new head gets no `pr-policy` verdict, so it can't merge. That includes the
+  PR that fixes the caller, so the fix needs a merge by someone who can bypass
+  the ruleset.
+- A head that already passed keeps its green verdict, and label changes on it
+  (a blocking label, a removed sign-off) are no longer evaluated.
+
+What counts as a branch update, and why, is in
+[pr-policy's UAT docs](https://github.com/rmartz/pr-policy/blob/main/docs/checks/uat.md#how-strictly-a-sign-off-goes-stale).
 
 ### Dependabot linter bumps: `retitle-dependabot-ci`
 
