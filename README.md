@@ -44,8 +44,9 @@ jobs:
 
 Then require the `pr-policy` status on your default branch. Each policy check
 also gets its own informational status (`pr-policy / title`,
-`pr-policy / ci-change`, …) that shows failed, pending, or passed, so a reader
-sees which check is holding the PR without opening the check-run.
+`pr-policy / ci-change`, …) that shows whether it failed, is holding the
+merge, or passed, so a reader sees which check is stopping the PR without opening
+the check-run.
 
 Every input is listed in [the inputs table](docs/overview.md#inputs) and
 explained in the [consumer guide](docs/consuming.md).

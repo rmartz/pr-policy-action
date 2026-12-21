@@ -1,16 +1,16 @@
 // Evaluates one PR with @rmartz/pr-policy and posts one commit status per
 // policy check, so the PR's status list shows which check failed, which one is
-// waiting on a human, and which passed, without opening the check-run.
+// holding the merge, and which passed, without opening the check-run.
 //
 // It does what `pr-policy evaluate --pr <n> --repo <owner/repo>` does (gather
 // facts, apply label edits, post the `pr-policy` verdict) through the package's
-// library API, because it needs each finding's `check` to group them. With
+// library API, because it needs the findings to derive those statuses. With
 // `retitle-dependabot-ci` it first retitles a Dependabot CI-sensitive tool bump
 // to `ci` (scripts/retitle.mjs), which the CLI never does. A run from a retired
 // `status` or `workflow_run` trigger is skipped with a warning (scripts/trigger.mjs).
 //
 // The verdict is the `pr-policy` check-run plus a `pr-policy` commit status with
-// the same state. The status is the gate fix, not an informational extra: a
+// the same verdict. The status is the gate fix, not an informational extra: a
 // GITHUB_TOKEN check-run lands in an existing check suite, and once a newer run
 // supersedes that suite the merge gate ignores it while it still reads green
 // (rmartz/pr-policy#24). So it is posted whatever the `statuses` input says.
@@ -22,6 +22,7 @@
 
 import {
   applyLabelEdits,
+  checkStatuses,
   evaluatePolicy,
   gatherFacts,
   postVerdict,
@@ -33,11 +34,6 @@ import { ciRetitle, setTitle } from './retitle.mjs';
 import { resolveTrigger } from './trigger.mjs';
 
 const env = process.env;
-
-// The Statuses API rejects a description over 140 characters.
-const MAX_DESCRIPTION = 140;
-
-const STATES = { block: 'failure', hold: 'pending' };
 
 try {
   const repo = env.GITHUB_REPOSITORY;
@@ -95,10 +91,12 @@ async function evaluateOne(target, checks, gather) {
   const evaluation = await evaluatePolicy(facts, checks);
   await applyLabelEdits(target, evaluation);
   await postVerdict(target, headSha, evaluation);
-  console.log(`${repo}#${pr}: ${evaluation.outcome} — ${evaluation.title}`);
+  console.log(`${repo}#${pr}: ${evaluation.title}`);
 
-  // A skipped check is left out entirely, so it posts no status either.
-  const results = checks.map(({ name }) => summarize(name, evaluation.findings));
+  // The library decides each state and description, so a hold is reported the
+  // same way as in the verdict. A skipped check isn't in `checks`, so it posts no
+  // status either.
+  const results = checkStatuses(checks, evaluation.findings);
   for (const result of results) {
     console.log(`  ${result.check}: ${result.state} — ${result.description}`);
   }
@@ -108,24 +106,8 @@ async function evaluateOne(target, checks, gather) {
   }
 }
 
-// One check's status: red on any `block`, pending on any `hold`, else green.
-// The description leads with the finding that decided the state.
-function summarize(check, findings) {
-  const own = findings.filter((finding) => finding.check === check);
-  const deciding =
-    own.find((finding) => finding.effect === 'block') ??
-    own.find((finding) => finding.effect === 'hold');
-  const state = deciding ? STATES[deciding.effect] : 'success';
-  const lead = deciding ?? own.find((finding) => finding.headline);
-  const gating = own.filter((finding) => finding.effect !== 'info').length;
-  let description = lead?.message ?? 'Passed';
-  if (gating > 1) description += ` (+${gating - 1} more)`;
-  if (description.length > MAX_DESCRIPTION) {
-    description = `${description.slice(0, MAX_DESCRIPTION - 1)}…`;
-  }
-  return { check, state, description };
-}
-
+// Posts with its own fetch rather than the library's `postCheckStatuses`, which
+// returns only whether it worked: the warning below names the HTTP status.
 async function postStatuses(repo, sha, results) {
   if (!env.INPUT_TOKEN) {
     console.log('::notice title=pr-policy::Not posting per-check statuses: no token.');

@@ -1,7 +1,7 @@
 ---
 type: Design
 title: The integration contract
-description: What pr-policy-action relies on from the @rmartz/pr-policy package — the pinned install, the library API its runner calls, the environment it passes, and the per-check statuses it derives.
+description: What pr-policy-action relies on from the @rmartz/pr-policy package — the pinned install, the library API its runner calls, the environment it passes, and the per-check statuses it posts.
 tags: [design, integration, cli]
 ---
 
@@ -22,9 +22,9 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   `--agent-email`, `--agent-branch-prefix` and `--agent-name` flags as the
   newline-separated `agent-emails`, `agent-branch-prefixes` and `agent-names`.
   `postVerdict` posts the `pr-policy` check-run and then a `pr-policy` commit
-  status with the same state, so the verdict survives GitHub superseding the check-run's suite
+  status with the same verdict, so the verdict survives GitHub superseding the check-run's suite
   (rmartz/pr-policy#24). It is posted whatever `statuses` says, and a failed
-  status write only warns. The runner calls the library because it needs each finding's `check` to post one status
+  status write only warns. The runner calls the library because it needs the findings to post one status
   per check, and the CLI has no machine-readable output to recover that from.
 - **Retired triggers.** [`scripts/trigger.mjs`](../../scripts/trigger.mjs)
   reads `GITHUB_EVENT_NAME`. A `status` or `workflow_run` run, the v1
@@ -39,8 +39,9 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   library adds to its defaults, so empty lists change nothing; it returns
   the checks to run, each with a `name`),
   `gatherFacts(target, { skipAttribution })`,
-  and the `Finding` shape (`check`, `message`, `effect` of `block` / `hold` /
-  `info`, `headline`). A CLI release that changes any of them breaks the runner.
+  `checkStatuses(checks, findings)` (a `{ check, state, description }` per check),
+  and the evaluation's `findings` (passed to `checkStatuses` unread) and `title`
+  (logged). A CLI release that changes any of them breaks the runner.
 - **The Dependabot retitle.** With `retitle-dependabot-ci`, the runner
   ([`scripts/retitle.mjs`](../../scripts/retitle.mjs)) retitles a qualifying
   Dependabot PR between `gatherFacts` and `evaluatePolicy` and evaluates the new
@@ -49,10 +50,14 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   the title check's own detection rather than a copy. A failed retitle warns and
   evaluates the original title.
 - **Per-check statuses.** For each check `selectChecks` returned, the runner
-  posts the commit
-  status `<status-context> / <check>` on the PR head: `failure` on a `block`
-  finding, `pending` on a `hold`, else `success`, the same precedence the
-  check-run uses. They are never named exactly `pr-policy`, so they can't shadow
+  posts the commit status `<status-context> / <check>` on the PR head. The state
+  and description come from the library's `checkStatuses`, never from a copy
+  here, so they can't disagree with the verdict when a CLI bump changes how a
+  `hold` is reported
+  ([the check-run contract](https://github.com/rmartz/pr-policy/blob/main/docs/check-run-contract.md)).
+  The runner does its own posting, because the library's `postCheckStatuses`
+  doesn't say why a post failed and the warning names the HTTP status. The
+  statuses are never named exactly `pr-policy`, so they can't shadow
   the required verdict. A failed post (usually a missing `statuses: write`)
   warns and doesn't fail the job. A skipped check (UAT under `skip-uat`,
   attribution under `skip-attribution`) is left out entirely, so it gets no status rather than a green one.

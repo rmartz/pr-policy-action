@@ -51,8 +51,8 @@ inputs:
   statuses:
     description: >-
       Post one commit status per policy check (e.g. "pr-policy / title") so the
-      PR's status list shows which check failed, which is waiting on a human
-      sign-off, and which passed. Needs statuses:write on the calling job; without
+      PR's status list shows which check failed, which is holding the
+      merge, and which passed. Needs statuses:write on the calling job; without
       it the action warns and carries on. Set to "false" to turn them off. This
       never affects the pr-policy status itself, which is always posted.
     required: false
