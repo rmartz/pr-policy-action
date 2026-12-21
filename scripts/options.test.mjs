@@ -114,6 +114,7 @@ describe('attribution inputs', () => {
   it('pass gatherOptions to gatherFacts in the runner', () => {
     const runner = readFileSync(new URL('./evaluate.mjs', import.meta.url), 'utf8');
     assert.match(runner, /gatherOptions\(env\)/);
+    assert.match(runner, /async function evaluateOne\(target, checks, gather\)/);
     assert.match(runner, /gatherFacts\(target, gather\)/);
   });
 

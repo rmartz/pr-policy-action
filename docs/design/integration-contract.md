@@ -21,8 +21,8 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   `--skip-attribution` flags as the inputs of the same names, and its repeated
   `--agent-email`, `--agent-branch-prefix` and `--agent-name` flags as the
   newline-separated `agent-emails`, `agent-branch-prefixes` and `agent-names`.
-  `postVerdict` posts the `pr-policy` check-run and then a `pr-policy` commit status with the same state, so the
-  verdict survives GitHub superseding the check-run's suite
+  `postVerdict` posts the `pr-policy` check-run and then a `pr-policy` commit
+  status with the same state, so the verdict survives GitHub superseding the check-run's suite
   (rmartz/pr-policy#24). It is posted whatever `statuses` says, and a failed
   status write only warns. The runner calls the library because it needs each finding's `check` to post one status
   per check, and the CLI has no machine-readable output to recover that from.
@@ -55,8 +55,7 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   check-run uses. They are never named exactly `pr-policy`, so they can't shadow
   the required verdict. A failed post (usually a missing `statuses: write`)
   warns and doesn't fail the job. A skipped check (UAT under `skip-uat`,
-  attribution under `skip-attribution`) is left
-  out entirely, so it gets no status rather than a green one.
+  attribution under `skip-attribution`) is left out entirely, so it gets no status rather than a green one.
 - **Environment:** `GH_TOKEN` for every `gh` call the library makes.
 - **Exit status:** non-zero only when the evaluation itself could not run (for
   example, a workflow file it could not read, or a `stale-uat` value that isn't
