@@ -16,7 +16,9 @@ which v1 callers used for the retired PR automation, is skipped with a warning
 1. reads the PR's title, labels, changed files, and both sides of every changed
    `.github/workflows/**` file through the API;
 2. runs every registered policy check, minus the UAT gate when `skip-uat` is
-   set, and with the UAT sign-off strictness `stale-uat` sets (the list lives in
+   set and the attribution check when `skip-attribution` is, with the UAT
+   sign-off strictness `stale-uat` sets and any extra agent signals the
+   `agent-*` inputs add (the list lives in
    [rmartz/pr-policy's docs](https://github.com/rmartz/pr-policy/blob/main/docs/checks/index.md));
 3. posts the `pr-policy` verdict on the PR head, as a check-run and a commit
    status with the same state: `failure` on a finding the author can fix,
@@ -43,16 +45,23 @@ linter/formatter bump, and only with `retitle-dependabot-ci`
 
 ## Inputs
 
-| Input                   | Default               | Meaning                                                                          |
-| ----------------------- | --------------------- | -------------------------------------------------------------------------------- |
-| `pr`                    | _(none)_              | The PR number (`github.event.pull_request.number`).                              |
-| `token`                 | `${{ github.token }}` | Installs the CLI, reads the PR, posts the check-run and statuses, writes labels. |
-| `node-version`          | `'26'`                | Node.js version the CLI runs under (current LTS, and the CLI's minimum).         |
-| `statuses`              | `'true'`              | Post one commit status per check. `'false'` turns it off.                        |
-| `status-context`        | `'pr-policy'`         | Status name prefix: `<prefix> / <check>`.                                        |
-| `skip-uat`              | `'false'`             | `'true'` drops the UAT gate, for a repo that skips UAT by choice.                |
-| `stale-uat`             | `'standard'`          | When a push makes a UAT sign-off stale: `disabled`, `standard`, or `strict`.     |
-| `retitle-dependabot-ci` | `'false'`             | `'true'` retitles a Dependabot linter/formatter bump to `ci` before evaluating.  |
+| Input                   | Default               | Meaning                                                                            |
+| ----------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `pr`                    | _(none)_              | The PR number (`github.event.pull_request.number`).                                |
+| `token`                 | `${{ github.token }}` | Installs the CLI, reads the PR, posts the check-run and statuses, writes labels.   |
+| `node-version`          | `'26'`                | Node.js version the CLI runs under (current LTS, and the CLI's minimum).           |
+| `statuses`              | `'true'`              | Post one commit status per check. `'false'` turns it off.                          |
+| `status-context`        | `'pr-policy'`         | Status name prefix: `<prefix> / <check>`.                                          |
+| `skip-uat`              | `'false'`             | `'true'` drops the UAT gate, for a repo that skips UAT by choice.                  |
+| `stale-uat`             | `'standard'`          | When a push makes a UAT sign-off stale: `disabled`, `standard`, or `strict`.       |
+| `retitle-dependabot-ci` | `'false'`             | `'true'` retitles a Dependabot linter/formatter bump to `ci` before evaluating.    |
+| `skip-attribution`      | `'false'`             | `'true'` drops the attribution-footer check, for a repo with no footer convention. |
+| `agent-emails`          | `''`                  | More co-author emails that mark a PR as agent-made, one per line.                  |
+| `agent-branch-prefixes` | `''`                  | More head-branch prefixes that mark a PR as agent-made, one per line.              |
+| `agent-names`           | `''`                  | More agent names a footer line may name, one per line.                             |
+
+The `agent-*` lists add to pr-policy's defaults and never replace them
+([consuming.md](consuming.md#agent-made-prs-the-attribution-check)).
 
 There is no `version` input. The CLI version is the one pinned in this Action's
 lockfile, so an Action ref is a reproducible policy.

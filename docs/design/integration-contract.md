@@ -17,9 +17,11 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   directory, so its `@rmartz/pr-policy` import resolves to that install. It
   does what the CLI's `evaluate` command does, in the same order:
   `selectChecks`, `gatherFacts`, `evaluatePolicy`, `applyLabelEdits`,
-  `postVerdict`, with its `--skip-uat` and `--stale-uat <mode>` flags as the
-  inputs of the same names. `postVerdict` posts the `pr-policy`
-  check-run and then a `pr-policy` commit status with the same state, so the
+  `postVerdict`, with its `--skip-uat`, `--stale-uat <mode>` and
+  `--skip-attribution` flags as the inputs of the same names, and its repeated
+  `--agent-email`, `--agent-branch-prefix` and `--agent-name` flags as the
+  newline-separated `agent-emails`, `agent-branch-prefixes` and `agent-names`.
+  `postVerdict` posts the `pr-policy` check-run and then a `pr-policy` commit status with the same state, so the
   verdict survives GitHub superseding the check-run's suite
   (rmartz/pr-policy#24). It is posted whatever `statuses` says, and a failed
   status write only warns. The runner calls the library because it needs each finding's `check` to post one status
@@ -29,11 +31,14 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   triggers for the retired PR automation, exits 0 with a warning naming the
   trigger to remove. Any other event evaluates the `pr` input.
 - **What this relies on.** Those five functions,
-  `selectChecks({ skipUat, staleUat })` (built by
-  [`scripts/options.mjs`](../../scripts/options.mjs): `skipUat` is `true` only
-  on the literal `'true'`, and `staleUat` is the `stale-uat` input as given,
-  which the library rejects by throwing unless it is a known mode; it returns
+  `selectChecks({ skipUat, staleUat, skipAttribution, agentSignals })` (built by
+  [`scripts/options.mjs`](../../scripts/options.mjs): `skipUat` and
+  `skipAttribution` are `true` only on the literal `'true'`, `staleUat` is the
+  `stale-uat` input as given, which the library rejects by throwing unless it
+  is a known mode, and `agentSignals` holds the `agent-*` lists, which the
+  library adds to its defaults, so empty lists change nothing; it returns
   the checks to run, each with a `name`),
+  `gatherFacts(target, { skipAttribution })`,
   and the `Finding` shape (`check`, `message`, `effect` of `block` / `hold` /
   `info`, `headline`). A CLI release that changes any of them breaks the runner.
 - **The Dependabot retitle.** With `retitle-dependabot-ci`, the runner
@@ -49,7 +54,8 @@ The Action owns no policy logic. It relies on exactly this from the CLI:
   finding, `pending` on a `hold`, else `success`, the same precedence the
   check-run uses. They are never named exactly `pr-policy`, so they can't shadow
   the required verdict. A failed post (usually a missing `statuses: write`)
-  warns and doesn't fail the job. A skipped check (UAT under `skip-uat`) is left
+  warns and doesn't fail the job. A skipped check (UAT under `skip-uat`,
+  attribution under `skip-attribution`) is left
   out entirely, so it gets no status rather than a green one.
 - **Environment:** `GH_TOKEN` for every `gh` call the library makes.
 - **Exit status:** non-zero only when the evaluation itself could not run (for

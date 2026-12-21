@@ -86,6 +86,35 @@ inputs:
       when skip-uat is set.
     required: false
     default: 'standard'
+  skip-attribution:
+    description: >-
+      Don't run the attribution check, which blocks an agent-made PR whose
+      description doesn't end with exactly one attribution footer. For a repo
+      with no footer convention. No "pr-policy / attribution" status is posted.
+      Set this in the caller workflow on the default branch, like skip-uat.
+    required: false
+    default: 'false'
+  agent-emails:
+    description: >-
+      More co-author emails that mark a PR as agent-made for the attribution
+      check, one per line. They add to pr-policy's defaults
+      (noreply@anthropic.com), never replace them; blank lines are dropped.
+    required: false
+    default: ''
+  agent-branch-prefixes:
+    description: >-
+      More head-branch prefixes that mark a PR as agent-made for the
+      attribution check, one per line. They add to pr-policy's defaults
+      (claude/), never replace them; blank lines are dropped.
+    required: false
+    default: ''
+  agent-names:
+    description: >-
+      More agent names the attribution check recognizes in a footer line and
+      that mark a PR as agent-made, one per line. They add to pr-policy's
+      defaults (Claude, Copilot), never replace them; blank lines are dropped.
+    required: false
+    default: ''
   retitle-dependabot-ci:
     description: >-
       Retitle a Dependabot PR that bumps a CI-sensitive linter or formatter
@@ -126,5 +155,9 @@ runs:
         INPUT_STATUS_CONTEXT: ${{ inputs.status-context }}
         INPUT_SKIP_UAT: ${{ inputs.skip-uat }}
         INPUT_STALE_UAT: ${{ inputs.stale-uat }}
+        INPUT_SKIP_ATTRIBUTION: ${{ inputs.skip-attribution }}
+        INPUT_AGENT_EMAILS: ${{ inputs.agent-emails }}
+        INPUT_AGENT_BRANCH_PREFIXES: ${{ inputs.agent-branch-prefixes }}
+        INPUT_AGENT_NAMES: ${{ inputs.agent-names }}
         INPUT_RETITLE_DEPENDABOT_CI: ${{ inputs.retitle-dependabot-ci }}
       run: node "${GITHUB_ACTION_PATH}/scripts/evaluate.mjs"

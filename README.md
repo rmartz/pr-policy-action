@@ -47,6 +47,11 @@ also gets its own informational status (`pr-policy / title`,
 `pr-policy / ci-change`, …) that shows failed, pending, or passed, so a reader
 sees which check is holding the PR without opening the check-run.
 
+Every input, including `skip-uat`, `stale-uat`, and the attribution check's
+`skip-attribution`, `agent-emails`, `agent-branch-prefixes`, and `agent-names`,
+is listed in [the inputs table](docs/overview.md#inputs) and explained in the
+[consumer guide](docs/consuming.md).
+
 ## Upgrading to v2
 
 v2 pins `@rmartz/pr-policy` 3, which dropped its dependency on the retired PR
