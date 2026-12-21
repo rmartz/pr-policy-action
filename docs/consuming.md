@@ -60,7 +60,7 @@ another, always-green entry under the name your ruleset requires.
 
 ### The `pr-policy` verdict: a check-run and a commit status
 
-The verdict is posted twice with the same state: as the `pr-policy` check-run
+The verdict is posted twice: as the `pr-policy` check-run
 and as a `pr-policy` commit status. A check-run posted with `GITHUB_TOKEN` is
 filed into an existing check suite on the head commit. When a newer run of that
 suite's workflow lands on the same commit, GitHub treats the suite as superseded
@@ -77,9 +77,12 @@ check-run, and the PR stays exposed to that "all green and blocked" state. The
 Besides the `pr-policy` verdict, the Action posts one commit status per policy
 check, named `<status-context> / <check>` (`pr-policy / title`,
 `pr-policy / ci-change`, …). Each is `failure` when that check found something
-the author can fix, `pending` while it waits on a human sign-off, and `success`
-otherwise, with the deciding finding as its description. So a reader sees which
-check is red or waiting straight from the PR's status list.
+the author can fix, a merge hold while it waits on something else, such as a
+human sign-off, and `success` otherwise, with the deciding finding in its
+description. So a reader sees which check failed or is holding the merge straight
+from the PR's status list. What a hold looks like is set by the pr-policy version
+this Action pins; see
+[the check-run contract](https://github.com/rmartz/pr-policy/blob/main/docs/check-run-contract.md).
 
 - **Don't require them.** They're informational. `pr-policy` is the one required
   gate, and the set of checks grows with each CLI release; a required per-check
@@ -315,4 +318,4 @@ on every status posted to the repo.
 pr-policy 3 stopped counting `tested` as `UAT passed`. Apply `UAT passed` on the
 current head, or `no UAT needed`, instead. `escalation needed` was briefly
 ignored too, but is honored again as a hold from v2.0.3: like `do not merge`,
-`dnm` and `blocked`, it keeps `pr-policy` pending while the PR carries it.
+`dnm` and `blocked`, it holds the merge while the PR carries it.

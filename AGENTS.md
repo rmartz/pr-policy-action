@@ -33,7 +33,7 @@ and `docs-links` checks. See [docs/okf-format.md](docs/okf-format.md).
 ## Contracts
 
 - The library's `postVerdict` posts the verdict named **`pr-policy`**, as a
-  check-run and a commit status with the same state (the status is the fix for
+  check-run and a commit status with the same verdict (the status is the fix for
   superseded check suites, rmartz/pr-policy#24). Consumers require it by
   literal name, so nothing else here may post a check or status with that name.
   The dogfood job is named `pr-policy (evaluate)` for that reason. The per-check
@@ -80,8 +80,8 @@ npm test               # node --test over scripts/*.test.mjs
 
 There is no build. The policy logic and its tests live in `@rmartz/pr-policy`;
 the tests here cover only the runner's own logic (the Dependabot retitle, the
-event it evaluates, and the options its inputs pass to `selectChecks` and
-`gatherFacts`), with
+event it evaluates, the options its inputs pass to `selectChecks` and
+`gatherFacts`, and that per-check statuses come from the library), with
 `node:test` and no extra dependencies. The real test of the runner end to end is
 the dogfood run on this repo's PRs.
 

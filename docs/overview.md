@@ -20,10 +20,11 @@ which v1 callers used for the retired PR automation, is skipped with a warning
    sign-off strictness `stale-uat` sets and any extra agent signals the
    `agent-*` inputs add (the list lives in
    [rmartz/pr-policy's docs](https://github.com/rmartz/pr-policy/blob/main/docs/checks/index.md));
-3. posts the `pr-policy` verdict on the PR head, as a check-run and a commit
-   status with the same state: `failure` on a finding the author can fix,
-   pending while it waits on a human sign-off, otherwise `success` (see
-   [the check-run contract](https://github.com/rmartz/pr-policy/blob/main/docs/check-run-contract.md)).
+3. posts the `pr-policy` verdict on the PR head, as a check-run and a matching
+   commit status: `failure` on a finding the author can fix, a merge hold
+   while the PR waits on something else, such as a human sign-off, otherwise
+   `success`. [The check-run contract](https://github.com/rmartz/pr-policy/blob/main/docs/check-run-contract.md)
+   says what a hold looks like.
    The status keeps the gate working when GitHub supersedes the check-run's
    check suite ([consuming.md](consuming.md#the-pr-policy-verdict-a-check-run-and-a-commit-status));
 4. writes the labels its checks own outright (`CI approval needed`,
@@ -33,8 +34,9 @@ which v1 callers used for the retired PR automation, is skipped with a warning
    applies either sign-off. The removal needs no permission beyond
    `pull-requests: write`;
 5. posts one commit status per check, `pr-policy / <check>`: `failure` on a
-   blocking finding, `pending` while that check waits on a human, otherwise
-   `success`. The description is the finding that decided it. These statuses
+   blocking finding, a merge hold while that check waits, otherwise `success`.
+   pr-policy derives the state and the description, which carries the finding
+   that decided it. These statuses
    are informational; `pr-policy` stays the one required gate.
 
 It never checks out or executes the PR's code, and never applies
