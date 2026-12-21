@@ -47,6 +47,16 @@ also gets its own informational status (`pr-policy / title`,
 `pr-policy / ci-change`, …) that shows failed, pending, or passed, so a reader
 sees which check is holding the PR without opening the check-run.
 
+Every input is listed in [the inputs table](docs/overview.md#inputs) and
+explained in the [consumer guide](docs/consuming.md).
+
+## The attribution check
+
+The release that pins `@rmartz/pr-policy` 3.9.0 turns on its `attribution`
+check, which blocks an agent-made PR whose description doesn't end with one
+attribution footer. A repo without that convention sets `skip-attribution: true`
+([consumer guide](docs/consuming.md#agent-made-prs-the-attribution-check)).
+
 ## Upgrading to v2
 
 v2 pins `@rmartz/pr-policy` 3, which dropped its dependency on the retired PR

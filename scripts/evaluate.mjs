@@ -28,7 +28,7 @@ import {
   selectChecks,
 } from '@rmartz/pr-policy';
 
-import { policyOptions } from './options.mjs';
+import { gatherOptions, policyOptions } from './options.mjs';
 import { ciRetitle, setTitle } from './retitle.mjs';
 import { resolveTrigger } from './trigger.mjs';
 
@@ -55,16 +55,16 @@ try {
   // Throws on an unknown stale-uat, which exits 2 below: the run fails loudly.
   const checks = selectChecks(policyOptions(env));
 
-  await evaluateOne({ repo, pr: trigger.pr }, checks);
+  await evaluateOne({ repo, pr: trigger.pr }, checks, gatherOptions(env));
 } catch (error) {
   // Same contract as the CLI: non-zero only when the evaluation could not run.
   console.error(error instanceof Error ? error.message : error);
   process.exit(2);
 }
 
-async function evaluateOne(target, checks) {
+async function evaluateOne(target, checks, gather) {
   const { repo, pr } = target;
-  const { facts, headSha } = await gatherFacts(target);
+  const { facts, headSha } = await gatherFacts(target, gather);
 
   // Opt-in, and set by the caller workflow like `skip-uat`. On success the
   // checks judge the new title; on failure they judge the one the PR still has.

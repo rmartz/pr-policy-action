@@ -11,8 +11,8 @@ repo. Written in [Open Knowledge Format](okf-format.md).
 - [What pr-policy-action is](overview.md): what the Action does, its inputs,
   and what it posts.
 - [Using it in a consuming repo](consuming.md): the caller workflow, its
-  permissions, its options (`skip-uat`, `stale-uat`, `retitle-dependabot-ci`),
-  making `pr-policy` required, keeping the pin current, and what
+  permissions, its options (`skip-uat`, `stale-uat`, `skip-attribution` and
+  the `agent-*` signals, `retitle-dependabot-ci`), making `pr-policy` required, keeping the pin current, and what
   to remove when upgrading to v2.
 - [The OKF documentation format](okf-format.md): how these pages are structured
   and validated.
